@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PITSTOP — Кибер-Автосервіс Дніпро</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { 
+            box-sizing: border-box; 
+            margin: 0; padding: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #080809;
+            color: #e4e4e7;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Кинематографичный живой фон из твоей GIF --- */
+        .video-bg-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .video-bg-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(8, 8, 9, 0.85), rgba(8, 8, 9, 0.92));
+            backdrop-filter: blur(2px);
+        }
+        .video-bg-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Головний екран (Hero) */
+        .hero-section {
+            background: rgba(13, 13, 17, 0.7);
+            padding: 80px 20px 60px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 204, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: 8px;
+            color: #ffffff;
+            line-height: 1;
+        }
+        .logo span { color: #ffcc00; text-shadow: 0 0 20px rgba(255, 204, 0, 0.6); }
+        
+        .tagline {
+            color: #a1a1aa;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-top: 15px;
+            font-weight: 400;
+        }
+
+        .quick-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(18, 18, 22, 0.85);
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 204, 0, 0.3);
+            font-size: 0.9rem;
+        }
+        .info-item i { color: #ffcc00; }
+        .info-item a { color: #fff; text-decoration: none; font-weight: 600; }
+
+        /* Навігація */
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: rgba(8, 8, 9, 0.8);
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 204, 0, 0.1);
+            gap: 10px; padding: 10px 0;
+        }
+        .tab-btn {
+            background: none; border: none;
+            color: #a1a1aa; padding: 12px 24px;
+            font-size: 0.8rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px;
+            cursor: pointer; border-radius: 6px;
+        }
+        .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .tab-btn.active {
+            color: #000000;
+            background-color: #ffcc00;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(255, 204, 0, 0.4);
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; position: relative; z-index: 2; }
+        .tab-content { display: none; opacity: 0; transform: scale(0.98); }
+        .tab-content.active { display: block; opacity: 1; transform: scale(1); }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem; text-transform: uppercase;
+            letter-spacing: 3px; margin-bottom: 40px;
+            text-align: center; color: #fff;
+        }
+
+        /* ================= ГОЛОВНА ================= */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px; margin-bottom: 60px;
+        }
+        @media (max-width: 768px) { .grid-layout { grid-template-columns: 1fr; } }
+
+        .about-card {
+            background: rgba(18, 18, 22, 0.85); padding: 40px;
+            border-radius: 12px; border: 1px solid rgba(255, 204, 0, 0.15);
+            display: flex; flex-direction: column; justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        .about-card h3 { font-size: 1.6rem; margin-bottom: 20px; color: #ffcc00; }
+        .about-card p { color: #e4e4e7; line-height: 1.8; font-weight: 300; }
+
+        .gallery-masonry {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+        .masonry-item {
+            position: relative; overflow: hidden; border-radius: 8px; height: 180px;
+            border: 1px solid rgba(255, 204, 0, 0.15);
+        }
+        .masonry-item.wide { grid-column: span 2; height: 220px; }
+        .masonry-item img { width: 100%; height: 100%; object-fit: cover; }
+        .masonry-blur {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 15px; background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            font-size: 0.8rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+        }
+
+        /* Блок брендів */
+        .brands-section {
+            background: rgba(13, 13, 17, 0.85); padding: 40px; border-radius: 12px;
+            border: 1px solid rgba(255, 204, 0, 0.2); margin-bottom: 60px; text-align: center;
+        }
+        .brands-title {
+            font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #fff;
+            text-transform: uppercase; letter-spacing: 2px; margin-bottom: 25px;
+        }
+        .brands-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+        .brand-tag {
+            background: rgba(8, 8, 9, 0.8); border: 1px solid #1c1c24; color: #e4e4e7;
+            padding: 10px 22px; border-radius: 6px; font-weight: 600; font-size: 0.95rem;
+        }
+
+        /* Списки технологій */
+        .tech-highlights {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px;
+        }
+        .tech-box {
+            background: rgba(18, 18, 22, 0.85); padding: 30px; border-radius: 8px;
+            border-left: 3px solid #ffcc00; border-top: 1px solid rgba(255, 204, 0, 0.1);
+        }
+        .tech-box h4 { font-family: 'Orbitron', sans-serif; font-size: 1rem; margin-bottom: 10px; color: #fff; }
+        .tech-box p { color: #a1a1aa; font-size: 0.9rem; line-height: 1.5; }
+
+        /* ================= ПОСЛУГИ ================= */
+        .services-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px;
+        }
+        .service-card {
+            background: rgba(18, 18, 22, 0.9); padding: 30px; border-radius: 12px;
+            border: 1px solid rgba(255, 204, 0, 0.15);
+            display: flex; flex-direction: column; justify-content: space-between; height: 220px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        .service-card:hover {
+            border-color: #ffcc00;
+            box-shadow: 0 10px 30px rgba(255, 204, 0, 0.15);
+            transform: translateY(-5px);
+        }
+        .service-icon { font-size: 1.5rem; color: #ffcc00; margin-bottom: 15px; }
+        .service-name { font-size: 1.05rem; font-weight: 600; color: #fff; line-height: 1.4; }
+        
+        .order-btn {
+            background: transparent;
+            border: 1px solid #ffcc00;
+            color: #ffcc00;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 15px;
+            width: 100%;
+            text-align: center;
+        }
+        .order-btn:hover {
+            background: #ffcc00;
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+        }
+
+        /* ================= МОДАЛЬНОЕ ОКНО ЗАКАЗА ================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 6, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-window {
+            background: #121216;
+            border: 1px solid rgba(255, 204, 0, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%; max-width: 450px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            transform: scale(0.9);
+        }
+        .modal-overlay.active .modal-window { transform: scale(1); }
+
+        .close-modal {
+            position: absolute; top: 20px; right: 20px;
+            background: none; border: none; color: #71717a;
+            font-size: 1.2rem; cursor: pointer;
+        }
+        .close-modal:hover { color: #fff; }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif; font-size: 1.2rem;
+            color: #fff; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .modal-service-tag {
+            color: #ffcc00; font-weight: 600; margin-bottom: 20px; font-size: 1rem;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; color: #a1a1aa; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;}
+        .form-input {
+            width: 100%; background: #080809; border: 1px solid #2d2d30;
+            padding: 14px; border-radius: 6px; color: #fff; font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .form-input:focus { border-color: #ffcc00; outline: none; }
+
+        .submit-btn {
+            width: 100%; background: #ffcc00; color: #000; border: none;
+            padding: 15px; border-radius: 6px; font-family: 'Orbitron', sans-serif;
+            font-weight: 800; text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
+            margin-top: 10px;
+        }
+        .submit-btn:hover { box-shadow: 0 0 20px rgba(255, 204, 0, 0.4); }
+
+        /* Окно успешного ответа (Изначально скрыто) */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 10px 0;
+        }
+        .success-message i {
+            font-size: 3rem;
+            color: #ffcc00;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+        .success-message h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        .success-message p {
+            color: #a1a1aa;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* ================= КОНТАКТИ ================= */
+        .contact-wrapper {
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px;
+        }
+        @media (max-width: 768px) { .contact-wrapper { grid-template-columns: 1fr; } }
+        
+        .huge-card {
+            background: rgba(18, 18, 22, 0.9); padding: 40px; border-radius: 12px;
+            border: 1px solid rgba(255, 204, 0, 0.15);
+        }
+        .c-block { margin-bottom: 35px; }
+        .c-block label { display: block; color: #a1a1aa; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+        .c-block .value { font-size: 1.2rem; color: #fff; font-weight: 600; }
+        .c-block a.value { color: #ffcc00; text-decoration: none; font-family: 'Orbitron', sans-serif; font-size: 1.3rem; display: block; margin-top: 5px; }
+
+        .map-container {
+            border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 204, 0, 0.2); height: 450px;
+            filter: grayscale(100%) invert(92%) contrast(105%);
+        }
+        .map-container iframe { width: 100%; height: 100%; border: 0; }
+
+        footer {
+            text-align: center; padding: 40px; color: #71717a;
+            font-family: 'Orbitron', sans-serif; font-size: 0.75rem; letter-spacing: 2px;
+            border-top: 1px solid rgba(255, 204, 0, 0.1); margin-top: 80px; background: #0d0d11;
+            position: relative; z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="video-bg-container">
+        <img src="5Q9G.gif" alt="Background Animation">
+    </div>
+
+    <section class="hero-section">
+        <div class="logo">PIT<span>STOP</span></div>
+        <div class="tagline">Engineering & Auto Service Atelier</div>
+        
+        <div class="quick-info">
+            <div class="info-item"><i class="fa-solid fa-phone"></i><a href="tel:+380970000545">+38 (097) 000-05-45</a></div>
+            <div class="info-item"><i class="fa-solid fa-phone"></i><a href="tel:+380567550915">+38 (056) 755-09-15</a></div>
+            <div class="info-item"><i class="fa-solid fa-location-dot"></i><span>м. Дніпро, Набережна Заводська, 21а</span></div>
+        </div>
+    </section>
+
+    <nav>
+        <button class="tab-btn active" onclick="openTab(event, 'main')">Студія</button>
+        <button class="tab-btn" onclick="openTab(event, 'services')">Послуги та Запис</button>
+        <button class="tab-btn" onclick="openTab(event, 'contacts')">Локація</button>
+    </nav>
+
+    <div class="container">
+
+        <div id="main" class="tab-content active">
+            <div class="grid-layout">
+                <div class="about-card">
+                    <h3>Новий стандарт сервісу</h3>
+                    <p>Ми відмовилися від формату брудних майстерень минулого. PITSTOP — це високотехнологічний простір, де діагностика виконується на дилерському обладнанні, а ремонт підпорядкований суворим технічним регламентам.</p>
+                </div>
+                <div class="gallery-masonry">
+                    <div class="masonry-item wide"><img src="photo1.jpg" alt="Сервісна зона"><div class="masonry-blur">Діагностичний цех</div></div>
+                    <div class="masonry-item"><img src="photo2.jpg" alt="Аналіз"><div class="masonry-blur">Електроніка</div></div>
+                    <div class="masonry-item"><img src="photo3.jpg" alt="Ходова"><div class="masonry-blur">Калібрування ходової</div></div>
+                </div>
+            </div>
+            <div class="brands-section">
+                <div class="brands-title">Спеціалізація та обслуговування брендів</div>
+                <div class="brands-grid">
+                    <div class="brand-tag">Renault</div><div class="brand-tag">Peugeot</div><div class="brand-tag">Citroen</div><div class="brand-tag">Volkswagen</div>
+                    <div class="brand-tag">Mercedes</div><div class="brand-tag">Fiat</div><div class="brand-tag">Mazda</div><div class="brand-tag">Ford</div>
+                    <div class="brand-tag">Opel</div><div class="brand-tag">Toyota</div><div class="brand-tag">Lexus</div><div class="brand-tag">Audi</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="services" class="tab-content">
+            <h2 class="section-title">Повний спектр послуг автосервісу</h2>
+            
+            <div class="services-grid">
+                <div class="service-card">
+                    <i class="fa-solid fa-screwdriver-wrench service-icon"></i>
+                    <div class="service-name">Технічне обслуговування авто (ТО)</div>
+                    <button class="order-btn" onclick="openModal('Технічне обслуговування (ТО)')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-gauge-high service-icon"></i>
+                    <div class="service-name">Ремонт двигунів (будь-якої складності)</div>
+                    <button class="order-btn" onclick="openModal('Ремонт двигунів')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-car-wrench service-icon"></i>
+                    <div class="service-name">Ремонт елементів ходової частини</div>
+                    <button class="order-btn" onclick="openModal('Ремонт ходової частини')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-gears service-icon"></i>
+                    <div class="service-name">Ремонт коробок перемикання передач (КПП)</div>
+                    <button class="order-btn" onclick="openModal('Ремонт КПП')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-dharmachakra service-icon"></i>
+                    <div class="service-name">Ремонт кермового керування</div>
+                    <button class="order-btn" onclick="openModal('Ремонт кермового керування')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-car-battery service-icon"></i>
+                    <div class="service-name">Ремонт електрообладнання та проводки</div>
+                    <button class="order-btn" onclick="openModal('Ремонт електрообладнання')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-plus-minus service-icon"></i>
+                    <div class="service-name">Встановлення додаткового обладнання</div>
+                    <button class="order-btn" onclick="openModal('Встановлення дод. обладнання')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-laptop-code service-icon"></i>
+                    <div class="service-name">Комп'ютерна діагностика систем</div>
+                    <button class="order-btn" onclick="openModal('Комп\'ютерна діагностика')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-cloud-meatball service-icon"></i>
+                    <div class="service-name">Ремонт та модернізація вихлопної системи</div>
+                    <button class="order-btn" onclick="openModal('Ремонт вихлопної системи')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-oil-can service-icon"></i>
+                    <div class="service-name">Заміна оригінальної оливи та фільтрів</div>
+                    <button class="order-btn" onclick="openModal('Заміна оливи та фільтрів')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-truck-monster service-icon"></i>
+                    <div class="service-name">Ремонт трансмісії та приводних вузлів</div>
+                    <button class="order-btn" onclick="openModal('Ремонт трансмісії')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-circle-notch service-icon"></i>
+                    <div class="service-name">Заміна ременя або ланцюга ГРМ</div>
+                    <button class="order-btn" onclick="openModal('Заміна ГРМ')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-bolt-lightning service-icon"></i>
+                    <div class="service-name">Ремонт гідропідсилювача керма (ГПУ)</div>
+                    <button class="order-btn" onclick="openModal('Ремонт ГПУ')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-wind service-icon"></i>
+                    <div class="service-name">Ремонт та обслуговування паливної системи</div>
+                    <button class="order-btn" onclick="openModal('Обслуговування паливної системи')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-disc-drive service-icon"></i>
+                    <div class="service-name">Ремонт гальмівної системи автомобіля</div>
+                    <button class="order-btn" onclick="openModal('Ремонт гальмівної системи')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-soap service-icon"></i>
+                    <div class="service-name">Делікатна автомийка та догляд</div>
+                    <button class="order-btn" onclick="openModal('Автомийка та догляд')">Записатись</button>
+                </div>
+                <div class="service-card">
+                    <i class="fa-solid fa-truck-moving service-icon"></i>
+                    <div class="service-name">Ремонт комерційного транспорту</div>
+                    <button class="order-btn" onclick="openModal('Ремонт комерційного транспорту')">Записатись</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="contacts" class="tab-content">
+            <h2 class="section-title">Прийом за записом</h2>
+            <div class="contact-wrapper">
+                <div class="huge-card">
+                    <div class="c-block"><label>Пряма лінія</label><a href="tel:+380970000545" class="value">+38 (097) 000-05-45</a></div>
+                    <div class="c-block"><label>Адреса</label><div class="value">м. Дніпро, Набережна Заводська, 21а</div></div>
+                    <div class="c-block"><label>Робочий графік</label><div class="value">Пн-Пт: 9.00 — 18.00<br>Сб: 9.00 — 14.00</div></div>
+                </div>
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2644.404561845113!2d35.0000000!3d48.4800000!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDjCsDI4JzA4LjAiTiAzNcKwMDAnMDAuMCJF!5e0!3m2!1suk!2sua!4v1700000000000" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-window">
+            <button class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div id="modalFormContent">
+                <div class="modal-title">Заявка на сервіс</div>
+                <div class="modal-service-tag" id="modalServiceTitle">Послуга</div>
+                
+                <form id="tgForm" onsubmit="sendToTelegram(event)">
+                    <input type="hidden" id="selectedService">
+                    <div class="form-group">
+                        <label>Ваше Ім'я</label>
+                        <input type="text" id="userName" class="form-input" placeholder="Олександр" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Номер телефону</label>
+                        <input type="tel" id="userPhone" class="form-input" placeholder="+38 (097) 000-00-00" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Надіслати заявку</button>
+                </form>
+            </div>
+
+            <div id="modalSuccessContent" class="success-message">
+                <i class="fa-solid fa-circle-check"></i>
+                <h4>Дякуємо, що обрали PITSTOP! 🛠️</h4>
+                <p>Ваша заявка вже в базі. Наші фахівці зв'яжуться з Вами протягом кількох хвилин для узгодження деталей.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>© 2026 PITSTOP ATELIER. DIGITAL CODE.</footer>
+
+    <script>
+        const TELEGRAM_TOKEN = '7742662161:AAGyjZJqOBWoq649hyzyfbSRlY7QCMoSf6Y'; 
+        const TELEGRAM_CHAT_ID = '6350505269';
+
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) { tabcontent[i].classList.remove("active"); tabcontent[i].style.opacity = 0; }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) { tablinks[i].classList.remove("active"); }
+            var currentTab = document.getElementById(tabName);
+            currentTab.classList.add("active");
+            setTimeout(function() { currentTab.style.opacity = 1; }, 50);
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Управление модальным окном
+        function openModal(serviceName) {
+            // Возвращаем дефолтное состояние окон внутри модалки
+            document.getElementById('modalFormContent').style.display = 'block';
+            document.getElementById('modalSuccessContent').style.display = 'none';
+            
+            document.getElementById('modalServiceTitle').innerText = serviceName;
+            document.getElementById('selectedService').value = serviceName;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.getElementById('tgForm').reset();
+        }
+
+        // Отправка данных в телеграм
+        async function sendToTelegram(event) {
+            event.preventDefault();
+            
+            const service = document.getElementById('selectedService').value;
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+
+            const text = `⚡️ НОВА ЗАЯВКА PITSTOP ⚡️\n\n🛠 Послуга: ${service}\n👤 Клієнт: ${name}\n📞 Телефон: ${phone}`;
+            const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: text,
+                        parse_mode: 'HTML'
+                    })
+                });
+
+                if (response.ok) {
+                    // Переключаем контент формы на сообщение об успешной отправке
+                    document.getElementById('modalFormContent').style.display = 'none';
+                    document.getElementById('modalSuccessContent').style.display = 'block';
+                    
+                    // Автоматически закрываем окно через 5 секунд, если клиент сам не закрыл
+                    setTimeout(() => {
+                        // Проверяем, активна ли еще модалка (на случай, если пользователь уже закрыл её вручную)
+                        if(document.getElementById('modalOverlay').classList.contains('active')){
+                            closeModal();
+                        }
+                    }, 5000);
+
+                } else {
+                    alert('Помилка відправки. Спробуйте ще раз або зателефонуйте нам.');
+                }
+            } catch (error) {
+                alert('Немає зв\'язку з сервером. Перевірте з\'єднання.');
+            }
+        }
+    </script>
+</body>
+</html>
